@@ -1,0 +1,8 @@
+torch
+torchvision
+psutil
+nvidia-ml-py
+kornia
+pandas
+matplotlib
+streamlit

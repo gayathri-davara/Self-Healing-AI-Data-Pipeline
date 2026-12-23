@@ -1,0 +1,10 @@
+{
+  "name": "adaptive",
+  "steps": 1500,
+  "val_accuracy": 0.6884,
+  "final_config": {
+    "workers": 2,
+    "aug": "cpu"
+  },
+  "smoke_test": false
+}

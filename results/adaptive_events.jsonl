@@ -1,0 +1,10 @@
+{"step": 322, "kind": "detect", "message": "Slowdown (loading): waiting 20% of the time, CPU 80%", "rate": 660.3956709066175, "healthy_rate": 845.5558169784762}
+{"step": 322, "kind": "try", "message": "Trying: workers 2 -> 4"}
+{"step": 362, "kind": "rollback", "message": "Rolled back (+2% images/s)"}
+{"step": 362, "kind": "try", "message": "Trying: augmentation CPU -> GPU"}
+{"step": 402, "kind": "rollback", "message": "Rolled back (-75% images/s)"}
+{"step": 402, "kind": "give_up", "message": "No fix helped, keeping previous settings"}
+{"step": 957, "kind": "detect", "message": "Slowdown (cpu): waiting 99% of the time, CPU 99%", "rate": 9.071347153843625, "healthy_rate": 718.1501394977778}
+{"step": 957, "kind": "try", "message": "Trying: augmentation CPU -> GPU"}
+{"step": 997, "kind": "keep", "message": "Kept: augmentation CPU -> GPU (+1549% images/s, 444.4 s after detection)", "rate": 149.56514110497363, "stalled_rate": 9.071347153843625, "healthy_rate": 718.1501394977778, "recovery_s": 444.4492898999997, "recovery_steps": 40}
+{"step": 1237, "kind": "restore", "message": "Pressure has gone, restoring original settings"}

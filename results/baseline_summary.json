@@ -1,0 +1,10 @@
+{
+  "name": "baseline",
+  "steps": 1500,
+  "val_accuracy": 0.7042,
+  "final_config": {
+    "workers": 2,
+    "aug": "cpu"
+  },
+  "smoke_test": false
+}
