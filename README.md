@@ -1,232 +1,208 @@
 # Self-Healing AI Data Pipeline
 
-### An Adaptive Framework for Bottleneck Detection and Performance Recovery in Deep Learning Training
-
-A self-healing AI data pipeline that monitors deep learning training performance, detects data-loading bottlenecks, and automatically tests configuration changes to improve data delivery to the GPU.
+### An Adaptive and Fault-Tolerant Data Pipeline for Efficient Deep Learning Training
 
 ---
 
 ## 1. Project Overview
 
-Deep learning models require a continuous supply of training data to keep the GPU productively occupied.
+The **Self-Healing AI Data Pipeline** is designed to identify data-loading bottlenecks during deep learning model training and automatically adjust pipeline configurations to improve training throughput.
 
-During training:
-- The CPU loads and preprocesses images.
-- DataLoader workers prepare batches in parallel.
-- Prepared batches are transferred to GPU memory.
-- The GPU performs forward propagation, loss calculation, backpropagation, and weight updates.
+In deep learning applications, GPUs depend on a continuous supply of training data. When CPU preprocessing, data loading, or memory transfers become slow, the GPU may wait for data instead of performing computations.
 
-When CPU-side data preparation becomes slower than GPU computation, the GPU may have to wait for the next batch. This reduces training efficiency and throughput.
+This project implements an adaptive pipeline that monitors training performance, detects slowdowns, diagnoses potential bottlenecks, and attempts configuration changes to recover performance.
 
-Our project addresses this problem by developing a **Self-Healing AI Data Pipeline** that monitors runtime performance, identifies possible bottlenecks, and automatically tests alternative pipeline configurations.
+The system uses a CNN model trained on the Imagenette dataset and provides a Streamlit dashboard for monitoring and visualizing pipeline performance.
 
-## 2. Project Objectives
+## 2. Problem Statement
 
-1. Develop a baseline deep learning training pipeline.
-2. Monitor CPU/GPU utilization, data-wait time, and training throughput.
-3. Detect and diagnose performance degradation during training.
-4. Automatically test pipeline configuration changes, such as worker count and augmentation placement.
-5. Evaluate configuration changes and retain beneficial adjustments while rolling back unsuccessful ones.
+During deep learning training, inefficient data loading and preprocessing can cause delays in delivering batches to the GPU.
 
-## 3. Proposed Architecture
+This can increase data-wait time, reduce training throughput, and affect overall pipeline efficiency.
 
-The architecture consists of two connected paths.
+Traditional pipelines generally use fixed configurations and may not respond automatically when runtime conditions change.
 
-**A. Training Data Path**
+Therefore, an adaptive data pipeline is required to monitor performance, detect bottlenecks, and dynamically adjust pipeline configurations.
 
-1. Imagenette dataset
-2. DataLoader
-3. Parallel CPU workers
-4. Image preprocessing and batching
-5. Pinned host memory and batch transfer
-6. GPU-based CNN training
+## 3. Objectives
 
-**B. Monitoring and Self-Healing Path**
+1. Develop a parallel AI data pipeline for efficient deep learning training.
+2. Monitor CPU, GPU, and data-loading performance during training.
+3. Identify bottlenecks responsible for pipeline slowdowns.
+4. Implement an adaptive controller to modify pipeline configurations automatically.
+5. Evaluate baseline and adaptive pipeline performance using measurable metrics.
 
-1. Runtime performance monitoring
-2. Bottleneck detection
-3. Performance diagnosis
-4. Adaptive controller
-5. Configuration adjustment
-6. Performance evaluation
-7. Keep or rollback decision
+## 4. System Architecture
 
-```mermaid
-flowchart TD
-    A[Imagenette Dataset] --> B[DataLoader]
-    B --> C[Parallel CPU Workers]
-    C --> D[Preprocessing and Batching]
-    D --> E[Pinned Host Memory]
-    E --> F[CUDA Transfer]
-    F --> G[GPU CNN Training]
+The proposed system consists of two major workflows:
 
-    G --> H[Runtime Monitor]
-    H --> I[Bottleneck Detection]
-    I --> J[Diagnosis]
-    J --> K[Adaptive Controller]
-    K --> L[Try Configuration Change]
-    L --> M[Evaluate Throughput]
-    M --> N{Improvement >= 5%?}
-    N -->|Yes| O[Keep Configuration]
-    N -->|No| P[Rollback Configuration]
-    O --> H
-    P --> H
-```
+**Training workflow:**
 
-The controller changes data-pipeline settings; it does not change the CNN model architecture.
+Imagenette Dataset → DataLoader → CPU Workers → Batch Preparation → Pinned Memory → CUDA Transfer → CNN Model Training.
 
-## 4. Technologies Used
+**Adaptive feedback workflow:**
+
+Performance Monitoring → Bottleneck Detection → Diagnosis → Adaptive Controller → Configuration Trial → Performance Evaluation → Keep or Rollback.
+
+The adaptive controller evaluates configuration changes and retains them only when the measured improvement satisfies the defined threshold.
+
+## 5. Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | Python | Main programming language |
-| PyTorch | Deep learning and CNN training |
-| CUDA | GPU computation |
+| PyTorch | Deep learning model and training |
+| CUDA | GPU acceleration |
+| NVIDIA GPU | Model computation |
+| Imagenette | Training and validation dataset |
 | Kornia | GPU-based image augmentation |
-| NumPy | Numerical operations |
-| Pandas | Experiment data analysis |
-| Matplotlib | Result visualization |
-| Streamlit | Interactive monitoring dashboard |
-| Plotly | Interactive charts |
+| DataLoader | Parallel data loading |
 | psutil | CPU and system monitoring |
-| pynvml | NVIDIA GPU monitoring |
+| NVIDIA monitoring tools | GPU monitoring |
+| Pandas | Experimental data processing |
+| Matplotlib | Performance visualization |
+| Streamlit | Interactive monitoring dashboard |
 
-## 5. Dataset
+## 6. Dataset
 
-This project uses the **Imagenette** image classification dataset.
+The project uses the **Imagenette dataset**, a subset of ImageNet containing 10 image classes.
 
-Dataset details:
+Dataset configuration:
 
-| Parameter | Value |
-|---|---:|
-| Dataset | Imagenette |
-| Training images | 9,469 |
-| Validation images | 3,925 |
-| Image dimensions | 128 × 128 |
-| Image channels | RGB |
-| Task | Image classification |
+- Training images: 9,469
+- Validation images: 3,925
+- Image dimensions: 128 × 128
+- Image format: RGB
 
-The dataset is prepared locally using `prepare_data.py`.
+The dataset is prepared and organized before training begins.
 
-The downloaded dataset is not included in this GitHub repository because of its size. It is downloaded and prepared when the setup script is executed.
+## 7. Working Methodology
 
-## 6. How the Project Works
+### Step 1: Dataset Preparation
 
-### Step 1: Data Preparation
-
-The dataset is downloaded and prepared for model training.
+The Imagenette dataset is downloaded, extracted, and prepared for training and validation.
 
 ### Step 2: Baseline Training
 
-A baseline CNN training pipeline is executed using a fixed configuration.
+The CNN model is trained using the initial pipeline configuration without adaptive changes.
 
-The baseline provides reference measurements for comparison.
+Performance metrics such as throughput, data-wait time, and validation accuracy are recorded.
 
 ### Step 3: Runtime Monitoring
 
-The monitoring module collects performance information, including:
+The monitoring module collects pipeline performance information, including:
 
-- Data-wait time
-- Training step time
-- Images processed per second
+- Data-loading wait time
+- Training throughput
 - CPU utilization
-- GPU utilization
-- Current worker configuration
-- Augmentation device
+- GPU monitoring information
 
 ### Step 4: Bottleneck Detection
 
-The system examines recent performance measurements to identify possible data-loading slowdowns.
+The system evaluates the rolling data-wait percentage.
 
-The configured data-wait trigger is greater than 15% over the rolling monitoring window.
+A slowdown is detected when the data-wait share exceeds the configured threshold of 15% over a rolling 30-step window.
 
-### Step 5: Adaptive Diagnosis
+### Step 5: Adaptive Configuration
 
-The system investigates possible causes, such as CPU pressure and slow data preparation.
+The adaptive controller attempts configuration changes such as:
 
-### Step 6: Configuration Adjustment
-
-The adaptive controller tests possible changes, including:
-
-- Increasing the number of data-loading workers.
+- Increasing DataLoader worker count.
 - Moving image augmentation from CPU to GPU.
 
-### Step 7: Evaluation and Recovery
+### Step 6: Performance Evaluation
 
-The system compares throughput after the configuration change.
+The system evaluates the new configuration against the previous performance.
 
-- If throughput improves by at least 5%, the change is retained.
-- If the improvement is insufficient or performance becomes worse, the previous configuration is restored.
+A configuration change is retained when throughput improves by at least 5%.
 
-### Step 8: Dashboard Visualization
+Otherwise, the system rolls back the change.
 
-The Streamlit dashboard displays training performance, bottleneck information, and recovery events.
+### Step 7: Dashboard Visualization
 
-## 7. Experimental Results
+The Streamlit dashboard presents training metrics, bottleneck information, recovery events, and experimental comparisons.
 
-The project was evaluated using baseline and adaptive training experiments.
+## 8. Experimental Results
 
-### Baseline and Adaptive Comparison
+The following results were obtained from the recorded baseline and adaptive training experiments.
 
 | Metric | Baseline | Adaptive |
 |---|---:|---:|
-| Training steps | 1,500 | 1,500 |
+| Training steps | 1500 | 1500 |
 | Validation accuracy | 70.42% | 68.84% |
 | Final-step throughput | 855.7 images/s | 856.6 images/s |
-| Automatic recovery | No | Yes |
+| Final workers | 2 | 2 |
+| Final augmentation | CPU | CPU |
 
-### Bottleneck Analysis
+**Note:** Final-step throughput is not the average throughput across the complete training run.
 
-| Condition | Data-wait share | Throughput |
+### Baseline Stress Experiment
+
+| Metric | Normal | Stress |
 |---|---:|---:|
-| Normal | 38% | 858.60 images/s |
-| CPU overload | 93% | 642.35 images/s |
+| Data-wait share | 38% | 93% |
+| Throughput | 858.60 images/s | 642.35 images/s |
 
-The experiment shows that CPU overload increased data waiting and reduced throughput.
+Under stress conditions, data-wait share increased by 55 percentage points, while throughput decreased by approximately 25.2%.
 
-### Adaptive Recovery Observation
+### Adaptive Recovery Experiment
 
-Two slowdown episodes were recorded during adaptive training.
+During adaptive training, the system detected two slowdown episodes.
 
 **First episode:**
-- Detected at step 322.
-- Data-wait share: 20%.
-- CPU utilization: 80%.
-- Increasing workers from 2 to 4 produced only a 2% throughput improvement, so the change was rolled back.
-- Moving augmentation to GPU caused throughput to decrease, so that trial was also rolled back.
+- The controller increased the worker count from 2 to 4.
+- Throughput improvement was only 2%.
+- The change was rolled back because it did not meet the 5% improvement threshold.
+- GPU augmentation was also tested and rolled back after throughput decreased.
 
 **Second episode:**
-- Detected at step 957.
-- Data-wait share: approximately 98.8%.
-- CPU utilization: approximately 99.3%.
-- Initial throughput: 9.07 images/s.
-- GPU augmentation was retained at step 997.
-- Throughput increased to 149.57 images/s, a reported improvement of approximately 1,549% over the stalled rate.
-- The original settings were restored later at step 1237.
+- The system detected a severe CPU-related slowdown.
+- Data-wait share reached approximately 98.8%.
+- Throughput dropped to 9.07 images/s.
+- GPU augmentation was attempted.
+- The system retained the change after throughput increased to 149.57 images/s.
+- Recovery was recorded after 40 steps.
 
-### Results Interpretation
+The recovered throughput was still below the healthy reference throughput. Therefore, this represents partial recovery rather than complete restoration.
 
-The experiments demonstrate that the pipeline can detect performance degradation, test configuration changes, and roll back unsuccessful adjustments.
+## 9. Project Screenshots
 
-The severe slowdown episode showed a substantial throughput recovery. However, the recovered throughput remained below the healthy reference rate.
+The following screenshots demonstrate the actual project execution, dashboard, monitoring, and experimental results.
 
-These are single-run experimental results, not statistical averages across repeated runs.
+### 9.1 Adaptive Training Execution
 
-**Important measurement limitation:** Data-wait share is an indicator of time spent waiting for input data. It is not the same as GPU idle time. Direct GPU idle-time reduction has not yet been established by these experiments.
+Shows the adaptive training process, slowdown detection, configuration changes, and recovery decisions.
 
-## 8. Project Structure
+![Adaptive Training Execution](screenshots/adaptive_training_run.webp)
+
+### 9.2 Dashboard Overview
+
+Displays the project dashboard with important performance metrics and pipeline information.
+
+![Dashboard Overview](screenshots/dashboard_overview.webp)
+
+### 9.3 Recovery Timeline
+
+Shows the sequence of bottleneck detection, configuration trials, rollback, and recovery events.
+
+![Recovery Timeline](screenshots/recovery_timeline.webp)
+
+### 9.4 Hardware Monitoring
+
+Displays hardware monitoring information collected during pipeline execution.
+
+![Hardware Monitoring](screenshots/hardware_monitoring.webp)
+
+### 9.5 Results Comparison
+
+Shows the performance comparison and experimental results of the pipeline.
+
+![Results Comparison](screenshots/results_comparison.webp)
+
+## 10. Project Structure
 
 ```text
 Self-Healing-AI-Data-Pipeline/
-│
-├── benchmarks/
-│   └── Benchmark and plotting scripts
-│
-├── dashboard/
-│   └── app.py
-│
-├── data/
-│   └── Dataset files (downloaded locally)
 │
 ├── pipeline/
 │   ├── data.py
@@ -238,34 +214,47 @@ Self-Healing-AI-Data-Pipeline/
 │   ├── actions.py
 │   └── memory.py
 │
+├── dashboard/
+│   └── app.py
+│
+├── benchmarks/
+│   └── plot_results.py
+│
+├── stress/
+│
+├── screenshots/
+│   ├── adaptive_training_run.webp
+│   ├── dashboard_overview.webp
+│   ├── hardware_monitoring.webp
+│   ├── recovery_timeline.webp
+│   ├── results_comparison.webp
+│   └── README_snippet.md
+│
 ├── results/
 │   ├── baseline.csv
 │   ├── baseline_summary.json
 │   ├── adaptive.csv
 │   ├── adaptive_summary.json
-│   └── adaptive_events.jsonl
+│   ├── adaptive_events.jsonl
+│   └── adaptive_memory.json
 │
-├── stress/
-│   └── CPU stress utilities
-│
-├── check_problem.py
 ├── prepare_data.py
 ├── train_baseline.py
 ├── train_adaptive.py
-├── colab_run.ipynb
+├── check_problem.py
 ├── requirements.txt
-├── .gitignore
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
-## 9. Installation and Setup
+## 11. Installation and Execution
 
 ### Prerequisites
 
 - Python 3.11 recommended
-- NVIDIA GPU recommended
+- NVIDIA GPU
 - Compatible NVIDIA drivers
-- CUDA-enabled PyTorch installation for GPU training
+- CUDA-enabled PyTorch installation
 - Git
 
 ### Step 1: Clone the Repository
@@ -274,7 +263,7 @@ Self-Healing-AI-Data-Pipeline/
 git clone https://github.com/gayathri-davara/Self-Healing-AI-Data-Pipeline.git
 ```
 
-### Step 2: Navigate to the Project
+### Step 2: Open the Project Directory
 
 ```bash
 cd Self-Healing-AI-Data-Pipeline
@@ -282,131 +271,117 @@ cd Self-Healing-AI-Data-Pipeline
 
 ### Step 3: Create a Virtual Environment
 
-Windows:
-
-```powershell
+```bash
 python -m venv .venv
 ```
 
-Activate it:
+### Step 4: Activate the Environment
+
+Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-### Step 4: Install Dependencies
+### Step 5: Install Dependencies
 
-```powershell
-python -m pip install --upgrade pip
+```bash
 pip install -r requirements.txt
 ```
 
-Make sure PyTorch is installed with a CUDA-compatible build if GPU training is required. Follow the official PyTorch installation instructions for your system.
+Install the CUDA-compatible PyTorch build appropriate for your NVIDIA driver and CUDA environment if it is not included in the requirements installation.
 
-### Step 5: Prepare the Dataset
+### Step 6: Prepare the Dataset
 
-```powershell
+```bash
 python prepare_data.py
 ```
 
-This downloads and prepares the Imagenette dataset.
+### Step 7: Run Baseline Training
 
-## 10. Running the Project
-
-Run the following commands from the project root directory.
-
-### A. Run Baseline Training
-
-```powershell
+```bash
 python train_baseline.py --workers 2 --name baseline
 ```
 
-### B. Run Adaptive Training
+### Step 8: Run Adaptive Training
 
-```powershell
+```bash
 python train_adaptive.py --workers 2 --name adaptive
 ```
 
-### C. Analyze Bottlenecks
+### Step 9: Check Pipeline Bottlenecks
 
-```powershell
+```bash
 python check_problem.py results/baseline.csv
 ```
 
-### D. Launch the Dashboard
+### Step 10: Launch the Dashboard
 
-```powershell
+```bash
 python -m streamlit run dashboard/app.py
 ```
 
-The dashboard opens in your browser and displays available experiment information.
-
-## 11. Important Output Files
-
-| File | Description |
-|---|---|
-| `baseline.csv` | Baseline training measurements |
-| `adaptive.csv` | Adaptive training measurements |
-| `baseline_summary.json` | Baseline experiment summary |
-| `adaptive_summary.json` | Adaptive experiment summary |
-| `adaptive_events.jsonl` | Adaptive controller decisions |
-
-These files help analyze training performance, bottlenecks, and recovery behaviour.
+The dashboard will open in your browser.
 
 ## 12. Key Features
 
-- Parallel CPU data loading
-- GPU-based CNN training
-- Runtime performance monitoring
-- Data-loading bottleneck detection
-- Adaptive worker configuration
-- CPU/GPU augmentation switching
-- Automatic trial evaluation
-- Keep and rollback mechanism
-- Recovery event logging
-- Interactive Streamlit dashboard
+- Parallel data loading using PyTorch DataLoader.
+- Runtime performance monitoring.
+- Data-wait bottleneck detection.
+- Adaptive worker configuration.
+- CPU and GPU augmentation trials.
+- Automatic keep-or-rollback decisions.
+- Recovery event logging.
+- Baseline and adaptive performance comparison.
+- Interactive Streamlit dashboard.
 
 ## 13. Limitations
 
-The current implementation has the following limitations:
-
-1. GPU idle-time reduction has not been directly measured.
-2. Experiments have not yet been repeated across multiple random seeds.
-3. RAM and GPU memory usage are not recorded as complete per-step measurements.
-4. Adaptive training accuracy was slightly lower than baseline accuracy in the reported single runs.
-5. A completed hand-tuned benchmark comparison is not available.
-6. The recovered throughput during the severe slowdown remained below the healthy reference rate.
+- The experiments were conducted using a limited number of configurations.
+- Adaptive recovery was partial in the recorded stress experiment.
+- Validation accuracy differed slightly between baseline and adaptive runs.
+- RAM and GPU memory usage were not recorded as per-step metrics.
+- GPU idle time was not directly measured. Data-wait share is used as a pipeline performance indicator and should not be interpreted as an exact GPU idle-time measurement.
+- Results are based on individual experimental runs and require repeated trials for stronger statistical conclusions.
 
 ## 14. Future Enhancements
 
-- Directly measure GPU idle time and utilization.
-- Improve bottleneck diagnosis and adaptive decision-making.
-- Add RAM and GPU memory monitoring.
-- Perform repeated experiments using multiple random seeds.
-- Compare baseline, hand-tuned, and adaptive configurations under identical conditions.
-- Evaluate the pipeline using larger datasets and different GPU hardware.
-- Explore multi-GPU and distributed training environments.
+- Add direct GPU utilization and idle-time measurement.
+- Monitor RAM and GPU memory usage continuously.
+- Implement more advanced bottleneck prediction.
+- Evaluate additional worker and batch-size configurations.
+- Introduce more adaptive preprocessing strategies.
+- Conduct repeated experiments for statistical reliability.
+- Extend the system to larger datasets and deep learning models.
 
-## 15. Expected Outcome
+## 15. Conclusion
 
-The project demonstrates a monitoring-driven and adaptive data pipeline that can identify performance degradation, test alternative configurations, and recover from unsuccessful adjustments.
+The Self-Healing AI Data Pipeline demonstrates an adaptive approach to identifying and responding to data-loading bottlenecks during deep learning training.
 
-The long-term goal is to reduce avoidable GPU waiting and improve deep learning training efficiency through automatic pipeline optimization.
+By combining runtime monitoring, bottleneck diagnosis, adaptive configuration changes, and rollback mechanisms, the system can respond to certain pipeline slowdowns without requiring manual intervention.
+
+The experimental results demonstrate successful bottleneck detection and partial recovery under stress conditions.
+
+The project establishes a foundation for developing more efficient, adaptive, and self-managing AI training pipelines.
 
 ## 16. References
 
-- [PyTorch DataLoader Documentation](https://docs.pytorch.org/docs/stable/data.html)
-- [PyTorch Datasets and DataLoaders Tutorial](https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html)
-- [PyTorch CUDA Documentation](https://docs.pytorch.org/docs/stable/cuda.html)
-- [Kornia Documentation](https://kornia.readthedocs.io/)
-- [Streamlit Documentation](https://docs.streamlit.io/)
+1. PyTorch Documentation – https://pytorch.org/docs/stable/index.html
+2. PyTorch Data Loading Documentation – https://pytorch.org/docs/stable/data.html
+3. NVIDIA CUDA Documentation – https://docs.nvidia.com/cuda/
+4. Kornia Documentation – https://kornia.readthedocs.io/
+5. Streamlit Documentation – https://docs.streamlit.io/
+6. Imagenette Dataset – https://github.com/fastai/imagenette
 
 ---
 
-## Author
+## Developed As Part of the PGC Course Project
 
-**Project:** Self-Healing AI Data Pipeline
+**Project Title:** Self-Healing AI Data Pipeline
+
+**Institution:** KLE Technological University
+
+**Academic Year:** 2026–2027
 
 **GitHub Repository:**  
 https://github.com/gayathri-davara/Self-Healing-AI-Data-Pipeline
-
